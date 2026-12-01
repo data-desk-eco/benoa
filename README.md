@@ -1,30 +1,27 @@
-# Data Desk Research Index
+# Data Notebook on Benoa LNG Import Terminal
 
-This repository serves two purposes:
-1. The central index for all Data Desk research notebooks at [`https://research.datadesk.eco/`](https://research.datadesk.eco/)
-2. A template for creating new research notebooks
+The Benoa LNG import terminal in Tanjung Benoa, on the south-east tip of Bali, began importing LNG in 2016 and supplies the Pesanggaran power plant. This notebook looks at the small-scale terminal through three lenses: the trade flows of LNG arriving at it, the shipping routes the carriers run, and satellite imagery of the site. Cargo and position data are from Kpler and Global Fishing Watch.
 
-## Creating a new research notebook
+Published notebook: https://research.datadesk.eco/benoa/
+Access requires a Data Desk sign-in.
 
-1. Use this repository as a template to create a new repo (the name becomes the URL)
-2. Go to "Settings" → "Pages" → "Build and deployment" and select "GitHub Actions"
-3. Clone your new repository and install dependencies: `yarn` (or `npm install`)
-4. Run preview: `make preview` (or `yarn preview`)
-5. Edit `docs/index.html` in your text editor or [Observable Desktop](https://observablehq.com/notebook-kit/desktop)
-6. Build: `make build` (or `yarn build`)
-7. Commit and push - GitHub Actions will automatically deploy to `https://research.datadesk.eco/[repo-name]`
+## What it shows
 
-## Makefile targets
+- LNG deliveries to the Benoa floating storage unit by origin installation, in thousand tonnes, for every cargo since 2016
+- The vessels carrying Bontang cargoes to Benoa
+- A map of vessel tracks on the Bontang to Benoa route, on Esri World Imagery
+- A gallery of high-resolution images of the wharf from 2015, 2016, 2019 and 2025, showing the arrival and replacement of the storage unit
 
-- `make preview` - Start local dev server with hot reload
-- `make build` - Build notebook to `docs/.observable/dist/`
-- `make etl` - Run expensive local computation (if needed)
-- `make data` - Lightweight data refresh (runs in GitHub Actions)
-- `make clean` - Remove build artifacts
+## Data
 
-## How the index works
+- Kpler cargo-level LNG trades for the Benoa terminal, fetched by `scripts/fetch_benoa_lng.py` into `data/benoa_lng_trades.csv`
+- Kpler AIS positions for the Bontang-route vessels, fetched by `scripts/fetch_vessel_tracks.py` into `data/vessel_tracks.geojson`, and a Global Fishing Watch vessel track in `data/gfw_tracks/`
+- Historical imagery from Google Earth Pro, stored in `docs/assets/`
+- `data/data.duckdb` is rebuilt from the committed CSV by `scripts/build_benoa_lng.sql`
 
-- A GitHub Action runs daily (or on push) to fetch all public repos with Pages enabled
-- Data is written to `data/data.duckdb` as a `projects` table with repo names, descriptions, and last-updated dates
-- The notebook queries this DuckDB database and displays projects sorted by most recently updated
-- Built using [Observable Notebook Kit](https://observablehq.com/notebook-kit/kit) and deployed via GitHub Actions
+## Working on it
+
+- `make etl` — pull cargo-level LNG trades and vessel tracks from Kpler; needs credentials, run locally and commit the result
+- `make data` — rebuild the DuckDB tables from the committed CSV (also run by CI)
+- `make preview` — local preview
+- `make build` — build the page
